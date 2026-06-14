@@ -14,6 +14,19 @@ import type { SkillsLimitsConfig } from "./types.skills.js";
 import type { AgentToolsConfig, MemorySearchConfig } from "./types.tools.js";
 import type { TtsConfig } from "./types.tts.js";
 
+/**
+ * Operator-only OS identity for child processes that this agent spawns through
+ * OpenClaw tools (bash, exec, find, grep, code-mode, shell snapshot). Resolved
+ * once at session start; the harness itself keeps the gateway user's identity.
+ * POSIX-only; rejected at config load on Windows.
+ */
+export type RunAsConfig = {
+  /** OS username, or a numeric uid as a decimal string. */
+  user: string;
+  /** Optional OS group name, or a numeric gid as a decimal string. */
+  group?: string;
+};
+
 export type AgentRuntimeAcpConfig = {
   /** ACP harness adapter id (for example codex, claude). */
   agent?: string;
@@ -150,6 +163,11 @@ export type AgentConfig = {
   };
   /** Optional per-agent sandbox overrides. */
   sandbox?: AgentSandboxConfig;
+  /**
+   * Optional OS identity for tool-spawned child processes. Operator-only:
+   * sourced only from openclaw.json, never overridable by channel bindings.
+   */
+  runAs?: RunAsConfig;
   /** Optional per-agent stream params (e.g. cacheRetention, temperature). */
   params?: Record<string, unknown>;
   tools?: AgentToolsConfig;

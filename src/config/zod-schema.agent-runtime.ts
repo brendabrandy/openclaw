@@ -724,6 +724,13 @@ const SandboxSshSchema = z
   .strict()
   .optional();
 
+export const RunAsConfigSchema = z
+  .object({
+    user: z.string().min(1),
+    group: z.string().min(1).optional(),
+  })
+  .strict();
+
 export const AgentSandboxSchema = z
   .object({
     mode: z.union([z.literal("off"), z.literal("non-main"), z.literal("all")]).optional(),
@@ -1089,6 +1096,7 @@ export const AgentEntrySchema = z
     runRetries: AgentRunRetriesConfigSchema.optional(),
     embeddedAgent: AgentEntryEmbeddedAgentConfigSchema.optional(),
     sandbox: AgentSandboxSchema,
+    runAs: RunAsConfigSchema.optional(),
     params: z.record(z.string(), z.unknown()).optional(),
     tools: AgentToolsSchema,
     runtime: AgentRuntimeSchema,

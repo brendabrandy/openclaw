@@ -288,6 +288,12 @@ export const FIELD_HELP: Record<string, string> = {
     "Optional per-agent default reasoning visibility (on|off|stream). Applies when no per-message or session reasoning override is set.",
   "agents.list[].fastModeDefault":
     "Optional per-agent default for fast mode. Applies when no per-message or session fast-mode override is set.",
+  "agents.list[].runAs":
+    "Optional OS identity for child processes spawned by this agent's tools (bash, exec, find, grep, code-mode, shell snapshot). Operator-only; resolved at session start. POSIX-only; rejected at config load on Windows. Does not affect ACP harness internal tool calls.",
+  "agents.list[].runAs.user":
+    "OS username, or a numeric uid as a decimal string. Resolved via the host's passwd database at session start.",
+  "agents.list[].runAs.group":
+    "Optional OS group name, or a numeric gid as a decimal string. Defaults to the user's primary group when omitted.",
   "agents.list[].runtime":
     "Optional runtime descriptor for this agent. Use embedded for default OpenClaw execution or acp for external ACP harness defaults.",
   "agents.list[].runtime.type":
