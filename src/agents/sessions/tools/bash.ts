@@ -49,7 +49,10 @@ export function resolveBashTimeoutMs(timeoutSeconds: unknown): number | undefine
  * This is useful for extensions that intercept user_bash and still want OpenClaw runtime's
  * standard local shell behavior while wrapping or rewriting commands.
  */
-export function createLocalBashOperations(options?: { shellPath?: string }): BashOperations {
+export function createLocalBashOperations(options?: {
+  shellPath?: string;
+  runAs?: { uid: number; gid: number };
+}): BashOperations {
   return {
     exec: (command, cwd, { onData, signal, timeout, env }) => {
       return new Promise((resolve, reject) => {
@@ -60,12 +63,14 @@ export function createLocalBashOperations(options?: { shellPath?: string }): Bas
           );
           return;
         }
+        const runAs = options?.runAs;
         const child = spawn(shell, [...args, command], {
           cwd,
           detached: process.platform !== "win32",
           env: env ?? getShellEnv(),
           stdio: ["ignore", "pipe", "pipe"],
           windowsHide: true,
+          ...(runAs ? { uid: runAs.uid, gid: runAs.gid } : {}),
         });
         let timedOut = false;
         let timeoutHandle: NodeJS.Timeout | undefined;
@@ -154,6 +159,8 @@ export interface BashToolOptions {
   shellPath?: string;
   /** Hook to adjust command, cwd, or env before execution */
   spawnHook?: BashSpawnHook;
+  /** Resolved OS identity for spawned child processes. POSIX-only; see RunAsConfig. */
+  runAs?: { uid: number; gid: number };
 }
 
 const BASH_PREVIEW_LINES = 5;
@@ -282,7 +289,9 @@ export function createBashToolDefinition(
   cwd: string,
   options?: BashToolOptions,
 ): ToolDefinition<typeof bashSchema, BashToolDetails | undefined, BashRenderState> {
-  const ops = options?.operations ?? createLocalBashOperations({ shellPath: options?.shellPath });
+  const ops =
+    options?.operations ??
+    createLocalBashOperations({ shellPath: options?.shellPath, runAs: options?.runAs });
   const commandPrefix = options?.commandPrefix;
   const spawnHook = options?.spawnHook;
   return {

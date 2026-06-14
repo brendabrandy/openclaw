@@ -12,6 +12,7 @@ import { clampThinkingLevel } from "../../llm/model-utils.js";
 import { streamSimple } from "../../llm/stream.js";
 import type { Message, Model } from "../../llm/types.js";
 import { getAgentDir } from "../config.js";
+import type { ResolvedRunAs } from "../run-as-resolver.js";
 import {
   Agent,
   type AgentMessage,
@@ -123,6 +124,12 @@ export interface CreateAgentSessionOptions {
   sessionStartEvent?: SessionStartEvent;
   /** Optional lock used before session-file writes or write-capable extension hooks. */
   withSessionWriteLock?: AgentSessionWriteLockRunner;
+  /**
+   * Optional resolved OS identity for child processes spawned by session tools.
+   * The caller resolves AgentConfig.runAs via resolveRunAs() so failures surface
+   * before session creation.
+   */
+  runAs?: ResolvedRunAs;
 }
 
 /** Result from createAgentSession */
@@ -500,6 +507,7 @@ export async function createAgentSession(
     extensionRunnerRef,
     sessionStartEvent: options.sessionStartEvent,
     withSessionWriteLock: options.withSessionWriteLock,
+    runAs: options.runAs,
   });
   const extensionsResult = resourceLoader.getExtensions();
 

@@ -32,6 +32,7 @@ import type {
   TextContent,
 } from "../../llm/types.js";
 import { isContextOverflow } from "../../llm/utils/overflow.js";
+import type { ResolvedRunAs } from "../run-as-resolver.js";
 import type {
   Agent,
   AgentEvent,
@@ -226,6 +227,12 @@ export interface AgentSessionConfig {
   sessionStartEvent?: SessionStartEvent;
   /** Optional lock used by embedded runs before session-file writes or write-capable hooks. */
   withSessionWriteLock?: AgentSessionWriteLockRunner;
+  /**
+   * Optional resolved OS identity applied to child processes spawned by this
+   * session's tools (bash, exec, etc.). Resolved once upstream from the agent's
+   * runAs config so failures surface before the session starts.
+   */
+  runAs?: ResolvedRunAs;
 }
 
 export interface ExtensionBindings {
@@ -356,6 +363,7 @@ export class AgentSession {
   private baseToolsOverride?: Record<string, AgentTool>;
   private sessionStartEvent: SessionStartEvent;
   private withExternalSessionWriteLock?: AgentSessionWriteLockRunner;
+  private runAs?: ResolvedRunAs;
   private extensionUIContext?: ExtensionUIContext;
   private extensionCommandContextActions?: ExtensionCommandContextActions;
   private extensionAbortHandler?: () => void;
@@ -396,6 +404,7 @@ export class AgentSession {
       reason: "startup",
     };
     this.withExternalSessionWriteLock = config.withSessionWriteLock;
+    this.runAs = config.runAs;
 
     // Always subscribe to agent events for internal handling
     // (session persistence, extensions, auto-compaction, retry logic)
@@ -2493,7 +2502,7 @@ export class AgentSession {
         )
       : createAllToolDefinitions(this.cwd, {
           read: { autoResizeImages },
-          bash: { commandPrefix: shellCommandPrefix, shellPath },
+          bash: { commandPrefix: shellCommandPrefix, shellPath, runAs: this.runAs },
         });
 
     this.baseToolDefinitions = new Map(
@@ -2690,7 +2699,7 @@ export class AgentSession {
       const result = await executeBashWithOperations(
         resolvedCommand,
         this.sessionManager.getCwd(),
-        options?.operations ?? createLocalBashOperations({ shellPath }),
+        options?.operations ?? createLocalBashOperations({ shellPath, runAs: this.runAs }),
         {
           onChunk,
           signal: this.bashAbortController.signal,
