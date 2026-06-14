@@ -2503,6 +2503,8 @@ export class AgentSession {
       : createAllToolDefinitions(this.cwd, {
           read: { autoResizeImages },
           bash: { commandPrefix: shellCommandPrefix, shellPath, runAs: this.runAs },
+          find: { runAs: this.runAs },
+          grep: { runAs: this.runAs },
         });
 
     this.baseToolDefinitions = new Map(

@@ -102,6 +102,12 @@ export type ToolSearchToolContext = {
   catalogRef?: ToolSearchCatalogRef;
   abortSignal?: AbortSignal;
   executeTool?: ToolSearchCatalogToolExecutor;
+  /**
+   * Resolved OS identity applied to the code-mode child. Resolved by the
+   * caller from cfg.agents.list[].runAs so failures surface before tool-search
+   * is exposed to the model. POSIX-only.
+   */
+  runAs?: { uid: number; gid: number };
 };
 
 /** Catalog entry retained behind compacted Tool Search control tools. */
@@ -1949,6 +1955,7 @@ async function runCodeMode(params: {
     runtime,
     signal: params.signal,
     onUpdate: params.onUpdate,
+    runAs: params.ctx.runAs,
   });
   return {
     ok: true,
@@ -2017,12 +2024,15 @@ function runCodeModeChild(params: {
   runtime: ToolSearchRuntime;
   signal?: AbortSignal;
   onUpdate?: AgentToolUpdateCallback;
+  runAs?: { uid: number; gid: number };
 }): Promise<unknown> {
   return new Promise((resolve, reject) => {
+    const runAs = params.runAs;
     const child = spawn(process.execPath, buildCodeModeChildArgs(), {
       cwd: os.tmpdir(),
       env: {},
       stdio: ["ignore", "pipe", "pipe", "ipc"],
+      ...(runAs ? { uid: runAs.uid, gid: runAs.gid } : {}),
     });
     const stderr: string[] = [];
     let settled = false;

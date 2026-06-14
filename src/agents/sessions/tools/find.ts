@@ -61,6 +61,8 @@ const defaultFindOperations: FindOperations = {
 export interface FindToolOptions {
   /** Custom operations for find. Default: local filesystem plus fd */
   operations?: FindOperations;
+  /** Resolved OS identity for the spawned fd process. POSIX-only; see RunAsConfig. */
+  runAs?: { uid: number; gid: number };
 }
 
 function formatFindCall(
@@ -156,6 +158,7 @@ export function createFindToolDefinition(
   options?: FindToolOptions,
 ): ToolDefinition<typeof findSchema, FindToolDetails | undefined> {
   const customOps = options?.operations;
+  const runAs = options?.runAs;
   return {
     name: "find",
     label: "find",
@@ -283,7 +286,10 @@ export function createFindToolDefinition(
             }
             args.push("--", effectivePattern, searchPath);
 
-            const child = spawn(fdPath, args, { stdio: ["ignore", "pipe", "pipe"] });
+            const child = spawn(fdPath, args, {
+              stdio: ["ignore", "pipe", "pipe"],
+              ...(runAs ? { uid: runAs.uid, gid: runAs.gid } : {}),
+            });
             const rl = createInterface({ input: child.stdout });
             let stderr = "";
             const lines: string[] = [];

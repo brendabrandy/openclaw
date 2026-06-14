@@ -73,6 +73,8 @@ const defaultGrepOperations: GrepOperations = {
 export interface GrepToolOptions {
   /** Custom operations for grep. Default: local filesystem plus ripgrep */
   operations?: GrepOperations;
+  /** Resolved OS identity for the spawned ripgrep process. POSIX-only; see RunAsConfig. */
+  runAs?: { uid: number; gid: number };
 }
 
 function formatGrepCall(
@@ -145,6 +147,7 @@ export function createGrepToolDefinition(
   options?: GrepToolOptions,
 ): ToolDefinition<typeof grepSchema, GrepToolDetails | undefined> {
   const customOps = options?.operations;
+  const runAs = options?.runAs;
   return {
     name: "grep",
     label: "grep",
@@ -249,7 +252,10 @@ export function createGrepToolDefinition(
             }
             args.push("--", pattern, searchPath);
 
-            const child = spawn(rgPath, args, { stdio: ["ignore", "pipe", "pipe"] });
+            const child = spawn(rgPath, args, {
+              stdio: ["ignore", "pipe", "pipe"],
+              ...(runAs ? { uid: runAs.uid, gid: runAs.gid } : {}),
+            });
             const rl = createInterface({ input: child.stdout });
             let stderr = "";
             let matchCount = 0;
