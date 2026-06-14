@@ -77,6 +77,7 @@ import {
 import type { ModelAuthMode } from "./model-auth.js";
 import { resolveOpenClawPluginToolsForOptions } from "./openclaw-plugin-tools.js";
 import { createOpenClawTools } from "./openclaw-tools.js";
+import { resolveAgentRunAs } from "./resolve-agent-run-as.js";
 import type { SandboxContext } from "./sandbox.js";
 import { SANDBOX_AGENT_WORKSPACE_MOUNT } from "./sandbox/constants.js";
 import { resolveReadOnlyWorkspaceSkillMounts } from "./sandbox/workspace-mounts.js";
@@ -971,6 +972,7 @@ export function createOpenClawCodingTools(options?: {
           },
           resolvedConfig: options?.config,
         });
+  const codeModeRunAs = options?.config ? resolveAgentRunAs(options.config, agentId) : null;
   const toolSearchTools = toolSearchControlsEnabled
     ? createToolSearchTools({
         config: options?.config,
@@ -982,6 +984,7 @@ export function createOpenClawCodingTools(options?: {
         catalogRef: options?.toolSearchCatalogRef,
         abortSignal: options?.abortSignal,
         executeTool: options?.toolSearchCatalogExecutor,
+        ...(codeModeRunAs ? { runAs: codeModeRunAs } : {}),
       })
     : [];
   const tools: AnyAgentTool[] = [

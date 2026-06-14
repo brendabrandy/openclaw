@@ -170,6 +170,7 @@ import { wrapStreamFnTextTransforms } from "../../plugin-text-transforms.js";
 import { resolveAgentPromptSurfaceForSessionKey } from "../../prompt-surface.js";
 import { describeProviderRequestRoutingSummary } from "../../provider-attribution.js";
 import { registerProviderStreamForModel } from "../../provider-stream.js";
+import { resolveAgentRunAs } from "../../resolve-agent-run-as.js";
 import {
   AGENT_RUN_RESTART_ABORT_STOP_REASON,
   createAgentRunRestartAbortError,
@@ -2357,6 +2358,10 @@ export async function runEmbeddedAttempt(
         collectRegisteredToolNames(allCustomTools),
       );
 
+      // Resolve runAs before session creation so an unresolvable config fails the
+      // session up-front instead of producing a session whose tools spawn under
+      // the gateway identity.
+      const runAs = params.config ? resolveAgentRunAs(params.config, sessionAgentId) : null;
       const createdSession = await createEmbeddedAgentSessionWithResourceLoader<
         Awaited<ReturnType<typeof createAgentSession>>
       >({
@@ -2400,6 +2405,7 @@ export async function runEmbeddedAttempt(
             : undefined,
           withSessionWriteLock: (operation) =>
             sessionLockController.withSessionWriteLock(operation),
+          ...(runAs ? { runAs } : {}),
         },
       });
       session = createdSession.session;

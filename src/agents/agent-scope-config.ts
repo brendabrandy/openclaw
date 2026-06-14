@@ -40,6 +40,7 @@ export type ResolvedAgentConfig = {
   runRetries?: AgentEntry["runRetries"];
   embeddedAgent?: AgentEntry["embeddedAgent"];
   sandbox?: AgentEntry["sandbox"];
+  runAs?: AgentEntry["runAs"];
   tools?: AgentEntry["tools"];
 };
 
@@ -159,6 +160,7 @@ export function resolveAgentConfig(
         ? entry.embeddedAgent
         : undefined,
     sandbox: entry.sandbox,
+    runAs: entry.runAs,
     tools: entry.tools,
   };
 }
