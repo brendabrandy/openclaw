@@ -75,6 +75,12 @@ export type ExecToolDefaults = {
   notifyOnExit?: boolean;
   notifyOnExitEmptySuccess?: boolean;
   cwd?: string;
+  /**
+   * Resolved OS identity applied to spawned child processes. Threaded from the
+   * agent's runAs config so exec-tool commands run under a distinct POSIX user
+   * even when the gateway itself runs as root.
+   */
+  runAs?: { uid: number; gid: number };
 };
 
 /** Outcome passed to approval follow-up factories after approved async exec. */

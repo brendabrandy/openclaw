@@ -817,9 +817,13 @@ export function createOpenClawCodingTools(options?: {
   options?.recordToolPrepStage?.("base-coding-tools");
   const { cleanupMs: cleanupMsOverride, ...execDefaults } = options?.exec ?? {};
   const effectiveExecPolicy = applyExecPolicyLayer(execConfig, options?.exec);
+  // Resolve runAs up-front so the exec tool spawns children under the agent's
+  // configured POSIX identity. Errors surface at session start via the caller.
+  const execRunAs = options?.config ? resolveAgentRunAs(options.config, agentId) : null;
   const execTool = includeShellTools
     ? createLazyExecTool({
         ...execDefaults,
+        ...(execRunAs ? { runAs: execRunAs } : {}),
         host: options?.exec?.host ?? execConfig.host,
         mode: effectiveExecPolicy.mode,
         security: effectiveExecPolicy.security,

@@ -31,6 +31,7 @@ export async function createChildAdapter(params: {
   windowsVerbatimArguments?: boolean;
   input?: string;
   stdinMode?: "inherit" | "pipe-open" | "pipe-closed";
+  runAs?: { uid: number; gid: number };
 }): Promise<ChildAdapter> {
   const resolvedArgv = [...params.argv];
   resolvedArgv[0] = resolveCommand(resolvedArgv[0] ?? "");
@@ -53,6 +54,9 @@ export async function createChildAdapter(params: {
     detached: useDetached,
     windowsHide: true,
     windowsVerbatimArguments: params.windowsVerbatimArguments,
+    // POSIX identity drop for agent-driven tool children. Ignored on Windows
+    // by node's spawn contract; runAs is rejected upstream on Windows.
+    ...(params.runAs ? { uid: params.runAs.uid, gid: params.runAs.gid } : {}),
   };
   if (stdinMode === "inherit") {
     options.stdio = ["inherit", "pipe", "pipe"];

@@ -24,6 +24,8 @@ type PtySpawn = (
     rows?: number;
     cwd?: string;
     env?: Record<string, string>;
+    uid?: number;
+    gid?: number;
   },
 ) => PtySpawnHandle;
 
@@ -51,6 +53,7 @@ export async function createPtyAdapter(params: {
   cols?: number;
   rows?: number;
   name?: string;
+  runAs?: { uid: number; gid: number };
 }): Promise<PtyAdapter> {
   const module = await loadPtyModule();
   const spawn = module.spawn ?? module.default?.spawn;
@@ -65,6 +68,7 @@ export async function createPtyAdapter(params: {
     name: params.name ?? process.env.TERM ?? "xterm-256color",
     cols: params.cols ?? 120,
     rows: params.rows ?? 30,
+    ...(params.runAs ? { uid: params.runAs.uid, gid: params.runAs.gid } : {}),
   });
 
   let dataListener: PtyDisposable | null = null;

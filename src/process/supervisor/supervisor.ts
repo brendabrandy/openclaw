@@ -201,6 +201,7 @@ export function createProcessSupervisor(): ProcessSupervisor {
                 args: [...shellArgs, ptyCommand],
                 cwd: input.cwd,
                 env: input.env,
+                runAs: input.runAs,
               });
             })()
           : await createChildAdapter({
@@ -210,6 +211,7 @@ export function createProcessSupervisor(): ProcessSupervisor {
               windowsVerbatimArguments: input.windowsVerbatimArguments,
               input: input.input,
               stdinMode: input.stdinMode,
+              runAs: input.runAs,
             });
 
       registry.updateState(runId, "running", { pid: adapter.pid });

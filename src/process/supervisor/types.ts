@@ -76,6 +76,12 @@ type SpawnBaseInput = {
   replaceExistingScope?: boolean;
   cwd?: string;
   env?: NodeJS.ProcessEnv;
+  /**
+   * Resolved POSIX identity to apply to the spawned child. Threaded from the
+   * agent's runAs config so tool children run under a distinct OS user even
+   * when the gateway itself runs as root. Ignored on Windows.
+   */
+  runAs?: { uid: number; gid: number };
   timeoutMs?: number;
   noOutputTimeoutMs?: number;
   /**

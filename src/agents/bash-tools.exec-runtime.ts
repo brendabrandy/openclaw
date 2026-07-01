@@ -688,6 +688,8 @@ export async function runExecProcess(opts: {
   eventRouting?: EventSessionRoutingPolicy;
   notifyDeliveryContext?: DeliveryContext;
   timeoutSec: number | null;
+  /** Resolved POSIX identity applied to the spawned process. */
+  runAs?: { uid: number; gid: number };
   onUpdate?: (partialResult: AgentToolResult<ExecToolDetails>) => void;
 }): Promise<ExecProcessHandle> {
   const startedAt = Date.now();
@@ -905,6 +907,7 @@ export async function runExecProcess(opts: {
       captureOutput: false,
       onStdout: onSupervisorStdout,
       onStderr: handleStderr,
+      ...(opts.runAs ? { runAs: opts.runAs } : {}),
     };
     managedRun =
       spawnSpec.mode === "pty"
@@ -942,6 +945,7 @@ export async function runExecProcess(opts: {
           captureOutput: false,
           onStdout: handleStdout,
           onStderr: handleStderr,
+          ...(opts.runAs ? { runAs: opts.runAs } : {}),
         });
       } catch (retryErr) {
         markExited(session, null, null, "failed");

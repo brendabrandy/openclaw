@@ -1758,6 +1758,7 @@ export function createExecTool(
         eventRouting: defaults?.eventRouting,
         notifyDeliveryContext,
         timeoutSec: effectiveTimeout,
+        ...(defaults?.runAs ? { runAs: defaults.runAs } : {}),
         onUpdate,
       });
 
